@@ -1,69 +1,167 @@
-import Image from "next/image";
+import Link from "next/link";
+import { events, portfolio, resources } from "@/lib/data";
+import { EventRow, ResourceCard, SectionHeading } from "@/components/ui";
+import { NewsletterForm } from "@/components/newsletter-form";
+
+const pillars = (["Fundraising", "Hiring", "Go-to-market", "Legal & Finance"] as const).map((title) => ({
+  title,
+  count: resources.filter((r) => r.category === title).length,
+  href: `/resources?category=${encodeURIComponent(title)}`,
+}));
 
 export default function Home() {
+  const featured = resources.filter((r) => r.featured);
+  const [lead, ...rest] = featured;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      {/* Hero */}
+      <section className="border-b border-line">
+        <div className="container-page grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+          <div>
+            <p className="eyebrow">The Misneach Founder Hub</p>
+            <h1 className="mt-4 font-serif text-5xl font-medium leading-[1.02] tracking-tight sm:text-7xl">
+              Everything we know about building,{" "}
+              <em className="font-normal text-accent">in one place.</em>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+              Playbooks, templates, and hard-won lessons from our partners and portfolio founders.
+              Free and open, whether we&apos;ve invested in you or not.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/resources"
+                className="rounded-full bg-ink px-6 py-3 text-sm text-paper transition-colors hover:bg-accent"
+              >
+                Explore the library
+              </Link>
+              <Link
+                href="/events#office-hours"
+                className="rounded-full border border-ink px-6 py-3 text-sm transition-colors hover:bg-ink hover:text-paper"
+              >
+                Book office hours
+              </Link>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-3 gap-6 border-t border-line pt-8 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            {[
+              { k: "Guides & templates", v: "120+" },
+              { k: "Founders in community", v: "640" },
+              { k: "Office hours this year", v: "1,100" },
+            ].map((s) => (
+              <div key={s.k}>
+                <dt className="eyebrow">{s.k}</dt>
+                <dd className="mt-1 font-serif text-3xl font-medium sm:text-4xl">{s.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Featured reading */}
+      <section className="container-page py-20">
+        <SectionHeading
+          eyebrow="This month"
+          title="Featured reading"
+          description="Our most-requested pieces, refreshed for the current market."
+          action={{ href: "/resources", label: "View all resources" }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {lead && <ResourceCard resource={lead} large />}
+          <div className="grid gap-6">
+            {rest.map((r) => (
+              <ResourceCard key={r.slug} resource={r} />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Browse by topic */}
+      <section className="bg-paper-deep">
+        <div className="container-page py-20">
+          <SectionHeading eyebrow="Browse" title="Start with the problem in front of you" />
+          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((p, i) => (
+              <Link
+                key={p.title}
+                href={p.href}
+                className="group flex min-h-44 flex-col justify-between bg-card p-6 transition-colors hover:bg-paper"
+              >
+                <span className="eyebrow">0{i + 1}</span>
+                <div>
+                  <p className="font-serif text-2xl font-medium group-hover:text-accent">{p.title}</p>
+                  <p className="mt-1 text-sm text-muted">{p.count} resources →</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Events */}
+      <section className="container-page py-20">
+        <SectionHeading
+          eyebrow="Calendar"
+          title="Upcoming events"
+          action={{ href: "/events", label: "All events" }}
+        />
+        <div>
+          {events.slice(0, 3).map((e) => (
+            <EventRow key={e.title} event={e} />
+          ))}
+        </div>
+      </section>
+
+      {/* Quote */}
+      <section className="border-y border-line bg-ink text-paper">
+        <div className="container-page py-20">
+          <blockquote className="mx-auto max-w-3xl text-center">
+            <p className="font-serif text-3xl font-light leading-snug sm:text-4xl">
+              &ldquo;The library got me through my seed round. The office hours got me through the
+              month after.&rdquo;
+            </p>
+            <footer className="mt-6 text-sm text-sand">
+              Niamh Walsh, Founder &amp; CEO, Harrow
+            </footer>
+          </blockquote>
+        </div>
+      </section>
+
+      {/* Portfolio strip */}
+      <section className="container-page py-20">
+        <SectionHeading
+          eyebrow="Portfolio"
+          title="Founders we're proud to back"
+          action={{ href: "/portfolio", label: "See the portfolio" }}
+        />
+        <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+          {portfolio.map((c) => (
+            <li key={c.name}>
+              <p className="font-serif text-2xl font-medium">{c.name}</p>
+              <p className="mt-1 text-sm text-muted">{c.tagline}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Newsletter */}
+      <section className="container-page">
+        <div className="rounded-3xl border border-line bg-card px-6 py-14 sm:px-14">
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div>
+              <p className="eyebrow">The Monthly Letter</p>
+              <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight sm:text-4xl">
+                One thoughtful email a month.
+              </h2>
+              <p className="mt-3 leading-relaxed text-muted">
+                New playbooks, upcoming events, and what we&apos;re seeing in the market. No noise.
+              </p>
+            </div>
+            <NewsletterForm />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
